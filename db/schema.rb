@@ -14,6 +14,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_081420) do
   create_table "companies", id: :bigint, default: nil, charset: "utf8mb4", collation: "utf8mb4_bin", comment: "会社名", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name", null: false
+    t.string "public_id", null: false
     t.datetime "updated_at", null: false
   end
 
@@ -22,6 +23,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_081420) do
     t.datetime "created_at", null: false
     t.string "email", null: false
     t.string "name", null: false
+    t.integer "role", null: false
     t.datetime "updated_at", null: false
     t.index ["company_id"], name: "index_customers_on_company_id"
     t.index ["email"], name: "index_customers_on_email", unique: true

@@ -4,6 +4,7 @@ class CreateCustomers < ActiveRecord::Migration[8.1]
       t.references :company, null: false, foreign_key: { on_delete: :cascade }
       t.string :name, null: false
       t.string :email, null: false, index: { unique: true }
+      t.integer :role, null: false
       t.timestamps
     end
   end
