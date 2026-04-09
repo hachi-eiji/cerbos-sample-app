@@ -1,0 +1,102 @@
+services:
+  cerbos:
+    image: ghcr.io/cerbos/cerbos:0.51.0
+    container_name: cerbo
+    ports:
+      - "3592:3592"
+      - "3593:3593"
+    volumes:
+      - ./docker/cerbos/policies:/policies
+      - ./docker/cerbos/cerbos.conf.yaml:/cerbos.conf.yaml:ro
+    environment:
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=password
+      - MYSQL_HOST=db:4000
+      - MYSQL_DB_NAME=cerbos_sample_app_development
+      - CERBOS_CONFIG=/cerbos.conf.yaml
+    depends_on:
+      - db
+
+  pd:
+    image: pingcap/pd:v8.5.5
+    command:
+      - "--name=pd"
+      - "--client-urls=http://0.0.0.0:2379"
+      - "--peer-urls=http://0.0.0.0:2380"
+      - "--advertise-client-urls=http://pd:2379"
+      - "--advertise-peer-urls=http://pd:2380"
+      - "--data-dir=/data"
+      - "--config=/pd.toml"
+    ports:
+      - "2379:2379"
+    volumes:
+      - ./docker/pd/data:/data
+      - ./docker/pd/pd.toml:/pd.toml:ro
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://127.0.0.1:2379/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  tikv:
+    image: pingcap/tikv:v8.5.5
+    command:
+      - "--addr=0.0.0.0:20160"
+      - "--advertise-addr=tikv:20160"
+      - "--status-addr=0.0.0.0:20180"
+      - "--pd=pd:2379"
+      - "--data-dir=/data"
+    volumes:
+      - ./tmp/tikv/data:/data
+    depends_on:
+      pd:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://127.0.0.1:20180/metrics" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  db:
+    image: pingcap/tidb:v8.5.5
+    command:
+      - "--store=tikv"
+      - "--path=pd:2379"
+      - "--config=/tidb.toml"
+      - "--advertise-address=db"
+    ports:
+      - "4000:4000"
+    environment:
+      - TZ=Asia/Tokyo
+    volumes:
+      - ./tmp/tidb/data:/tmp/tidb
+      - ./docker/tidb/tidb.toml:/tidb.toml:ro
+    depends_on:
+      tikv:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://127.0.0.1:10080/status" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  tiflash:
+    image: pingcap/tiflash:v8.5.5
+    command:
+      - "server"
+      - "--config-file=/tiflash.toml"
+    volumes:
+      - ./tmp/tiflash/data:/data
+      - ./docker/tiflash/tiflash.toml:/tiflash.toml:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://127.0.0.1:8234/metrics" ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s

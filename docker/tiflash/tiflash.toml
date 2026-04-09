@@ -1,0 +1,32 @@
+tmp_path = "/data/tmp"
+display_name = "TiFlash"
+default_profile = "default"
+
+[flash]
+service_addr = "tiflash:3930"
+tidb_status_addr = "db:10080"
+
+[flash.flash_cluster]
+cluster_manager_path = "/tiflash/flash_cluster_manager"
+
+[flash.proxy]
+addr = "0.0.0.0:20170"
+advertise-addr = "tiflash:20170"
+status-addr = "0.0.0.0:20292"
+advertise-status-addr = "tiflash:20292"
+data-dir = "/data/proxy"
+
+[raft]
+pd_addr = "pd:2379"
+
+[storage]
+[storage.main]
+dir = ["/data/db"]
+
+[status]
+metrics_port = 8234
+
+[logger]
+level = "information"
+log = "/data/log/tiflash.log"
+errorlog = "/data/log/tiflash_error.log"
