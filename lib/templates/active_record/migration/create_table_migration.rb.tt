@@ -1,7 +1,7 @@
 class <%= migration_class_name %> < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
   def change
-      create_table :<%= table_name %>, comment: '', id: { primary_key: true, type: 'bigint AUTO_RANDOM(5, 54)', auto_increment: false } do |t|
-        t.timestamps
-      end
+    create_table :<%= table_name %>, comment: '', id: { primary_key: true, type: 'bigint AUTO_RANDOM(5, 54)', auto_increment: false } do |t|
+      t.timestamps
+    end
   end
 end
