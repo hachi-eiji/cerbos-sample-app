@@ -1,0 +1,22 @@
+---
+server:
+  httpListenAddr: ":3592"
+  grpcListenAddr: ":3593"
+  apiExplorerEnabled: true
+  adminAPI:
+    enabled: true
+    adminCredentials:
+      username: admin
+      passwordHash: JDJhJDEyJFBtNVZEWWZjV09BdVlWRzJFWFF6RGVvWGVNSnVwYUZYamFvSlh2dzhMTHdYSE1DR3k5OEJP
+
+engine:
+  defaultPolicyVersion: "default"
+
+auxData:
+  jwt:
+    disableVerification: true
+
+storage:
+  driver: "mysql"
+  mysql:
+    dsn: "${MYSQL_USER}:${MYSQL_PASSWORD}@tcp(${MYSQL_HOST})/${MYSQL_DB_NAME}"
