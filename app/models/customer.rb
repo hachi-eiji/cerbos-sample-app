@@ -1,9 +1,5 @@
 class Customer < ApplicationRecord
   belongs_to :company
-
-  enum :role, {
-    admin: 0,
-    employee: 1,
-    guest: 2,
-  }, prefix: true, validate: false
+  has_many :customers_customer_roles, dependent: :destroy
+  has_many :customer_roles, through: :customers_customer_roles
 end
